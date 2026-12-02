@@ -24,9 +24,14 @@ if (rows.length === 0) {
   process.exit(1)
 }
 
-const testList = execFileSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'list'], {
-  encoding: 'utf8',
-})
+// Vitest 5 lists tests by static parse by default, which leaves `it.each`
+// printf placeholders (`%j`, `%s`) uninterpolated. Requirement titles cite
+// the expanded names, so collect the suite the way Vitest 4's `list` did.
+const testList = execFileSync(
+  process.execPath,
+  ['node_modules/vitest/vitest.mjs', 'list', '--no-static-parse'],
+  { encoding: 'utf8' },
+)
 // Requirements may cite a job or step in any workflow, not just CI.
 const workflows = readdirSync('.github/workflows')
   .map((file) => readFileSync(`.github/workflows/${file}`, 'utf8'))

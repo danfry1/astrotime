@@ -1,5 +1,7 @@
-// vitest bench: `bunx vitest bench --run benchmarks/`
-import { bench, describe } from 'vitest'
+// vitest bench: `bun run bench`
+// Vitest 5: `bench` is a test-context fixture, not a module export.
+// https://vitest.dev/guide/migration#benchmarking-api-rewrite
+import { describe, test } from 'vitest'
 import {
   formatInstant,
   formatIso,
@@ -29,37 +31,55 @@ const nextIso = cycle(isoStrs)
 const PAT = 'YYYY-MM-DD HH:mm:ss.SSS'
 
 describe('format', () => {
-  bench('formatInstant(instantFromUnixMillis(ms), PAT)', () => {
-    formatInstant(instantFromUnixMillis(nextMs()), PAT)
+  test('formatInstant(instantFromUnixMillis(ms), PAT)', async ({ bench }) => {
+    await bench('formatInstant(instantFromUnixMillis(ms), PAT)', () => {
+      formatInstant(instantFromUnixMillis(nextMs()), PAT)
+    }).run()
   })
-  bench('formatIso(inst)', () => {
-    formatIso(nextInst())
+  test('formatIso(inst)', async ({ bench }) => {
+    await bench('formatIso(inst)', () => {
+      formatIso(nextInst())
+    }).run()
   })
-  bench('formatOrdinal(inst)', () => {
-    formatOrdinal(nextInst())
+  test('formatOrdinal(inst)', async ({ bench }) => {
+    await bench('formatOrdinal(inst)', () => {
+      formatOrdinal(nextInst())
+    }).run()
   })
-  bench('native Date#toISOString', () => {
-    new Date(nextMs()).toISOString()
+  test('native Date#toISOString', async ({ bench }) => {
+    await bench('native Date#toISOString', () => {
+      new Date(nextMs()).toISOString()
+    }).run()
   })
 })
 
 describe('convert', () => {
-  bench('instantFromUnixMillis -> instantToUnixMillis', () => {
-    instantToUnixMillis(instantFromUnixMillis(nextMs()))
+  test('instantFromUnixMillis -> instantToUnixMillis', async ({ bench }) => {
+    await bench('instantFromUnixMillis -> instantToUnixMillis', () => {
+      instantToUnixMillis(instantFromUnixMillis(nextMs()))
+    }).run()
   })
-  bench('instantToUtc(inst)', () => {
-    instantToUtc(nextInst())
+  test('instantToUtc(inst)', async ({ bench }) => {
+    await bench('instantToUtc(inst)', () => {
+      instantToUtc(nextInst())
+    }).run()
   })
 })
 
 describe('parse', () => {
-  bench('parseInstant(iso)', () => {
-    parseInstant(nextIso())
+  test('parseInstant(iso)', async ({ bench }) => {
+    await bench('parseInstant(iso)', () => {
+      parseInstant(nextIso())
+    }).run()
   })
-  bench('parseInstant(text, {format: PAT})', () => {
-    parseInstant(nextIso(), { format: 'YYYY-MM-DD[T]HH:mm:ss.SSSZ' })
+  test('parseInstant(text, {format: PAT})', async ({ bench }) => {
+    await bench('parseInstant(text, {format: PAT})', () => {
+      parseInstant(nextIso(), { format: 'YYYY-MM-DD[T]HH:mm:ss.SSSZ' })
+    }).run()
   })
-  bench('native Date.parse(iso)', () => {
-    Date.parse(nextIso())
+  test('native Date.parse(iso)', async ({ bench }) => {
+    await bench('native Date.parse(iso)', () => {
+      Date.parse(nextIso())
+    }).run()
   })
 })
